@@ -1,0 +1,62 @@
+
+Table products {
+  product_id interger [primary key]
+  category_id interger [NOT NULL]
+  unit_price numeric(14,2) [note: 'CHECK discount >= 0']
+  cost_price numeric(14,2) [note: 'CHECK discount >= 0']
+  updated_at timestamp
+}
+
+Table customers {
+  customer_id integer [primary key, unique]
+  email varchar [unique]
+  updated_at timestamp
+}
+
+Table orders {
+  order_id interger [primary key]
+  customer_id interger
+  order_status varchar [NOT NULL]
+  order_date timestamp
+  updated_at timestamp
+}
+
+Table order_items{
+  order_item_id interger [primary key]
+  order_id interger 
+  product_id interger
+  discount numeric(14,2) [note: 'CHECK discount >= 0']
+  quantity interger [note: 'CHECK quantity > 0']
+  updated_at timestamp
+}
+
+Table payments{
+  payment_id interger [primary key]
+  order_id interger
+  status varchar
+  payment_date timestamp [note: 'CHECK payment_date >= order_date']
+  payment_method varchar [NOT NULL]
+  amount numeric(14,2)
+  updated_at timestamp
+}
+
+Table categories{
+  category_id interger [primary key]
+  updated_at timestamp
+}
+
+
+
+
+
+
+
+Ref: "customers"."customer_id" ?<? "orders"."customer_id"
+
+Ref: "orders"."order_id" ?<? "order_items"."order_id"
+
+Ref: "products"."category_id" ?>? "categories"."category_id"
+
+Ref: "order_items"."product_id" ?>? "products"."product_id"
+
+Ref: "payments"."order_id" ?>? "orders"."order_id"
