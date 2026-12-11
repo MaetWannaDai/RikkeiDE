@@ -1,0 +1,117 @@
+-- Buổi 2: 10 business questions
+-- TODO 1: Tổng số khách hàng active theo city
+--SELECT 
+--    city,
+--    COUNT(customer_id)
+--FROM customers
+--WHERE status = 'active'
+--GROUP BY city
+
+-- TODO 2: Top 10 sản phẩm có unit_price cao nhất
+--SELECT product_name, unit_price, product_id
+--FROM products
+--ORDER BY unit_price DESC
+--LIMIT 10
+
+-- TODO 3: Số đơn theo ngày và status
+--SELECT 
+--    order_date::date AS order_day,
+--    status,
+--    COUNT(order_id) AS total_orders
+--FROM orders
+--GROUP BY order_day, status
+--ORDER BY order_day DESC, status;
+
+-- TODO 4: Revenue/AOV của completed orders theo tháng
+--SELECT 
+--    DATE_TRUNC('month', o.order_date)::date AS order_month,
+--    COUNT(DISTINCT o.order_id) AS completed_orders,
+--    SUM((oi.quantity * oi.unit_price) - COALESCE(oi.discount_amount, 0)) AS total_revenue,
+--    ROUND(
+--        SUM((oi.quantity * oi.unit_price) - COALESCE(oi.discount_amount, 0)) 
+--        / NULLIF(COUNT(DISTINCT o.order_id), 0), 
+--        2
+--    ) AS aov
+--FROM orders o
+--JOIN order_items oi ON o.order_id = oi.order_id
+--WHERE o.status = 'completed'
+--GROUP BY order_month
+--ORDER BY order_month;
+
+-- TODO 5: Revenue theo category
+--SELECT 
+--    c.category_id,
+--    c.category_name,
+--    COALESCE(SUM((oi.quantity * oi.unit_price) - COALESCE(oi.discount_amount, 0)), 0) AS total_revenue
+--FROM categories c
+--LEFT JOIN products p ON c.category_id = p.category_id
+--LEFT JOIN order_items oi ON p.product_id = oi.product_id
+--LEFT JOIN orders o ON oi.order_id = o.order_id AND o.status = 'completed'
+--GROUP BY c.category_id, c.category_name
+--ORDER BY total_revenue DESC;
+
+-- TODO 6: Top 10 customers theo revenue
+--SELECT 
+--    c.customer_id,
+--    c.full_name,
+--    c.email,
+--    SUM((oi.quantity * oi.unit_price) - COALESCE(oi.discount_amount, 0)) AS total_revenue
+--FROM customers c
+--JOIN orders o ON c.customer_id = o.customer_id
+--JOIN order_items oi ON o.order_id = oi.order_id
+--WHERE o.status = 'completed'
+--GROUP BY c.customer_id, c.full_name, c.email
+--ORDER BY total_revenue DESC
+--LIMIT 10;
+
+-- TODO 7: Top 10 products theo quantity
+--SELECT 
+--    p.product_id,
+--    p.product_name,
+--    SUM(oi.quantity) AS total_quantity_sold
+--FROM products p
+--JOIN order_items oi ON p.product_id = oi.product_id
+--JOIN orders o ON oi.order_id = o.order_id
+--WHERE o.status = 'completed'
+--GROUP BY p.product_id, p.product_name
+--ORDER BY total_quantity_sold DESC
+--LIMIT 10;
+
+-- TODO 8: Payment success rate
+--SELECT 
+--    COUNT(*) AS total_payments,
+--    COUNT(*) FILTER (WHERE payment_status = 'success') AS successful_payments,
+--    ROUND(
+--        (COUNT(*) FILTER (WHERE payment_status = 'success') * 100.0) / NULLIF(COUNT(*), 0),
+--        2
+--    ) AS success_rate_pct
+--FROM payments;
+
+-- TODO 9: Revenue theo channel
+--SELECT 
+--    o.channel,
+--    COUNT(DISTINCT o.order_id) AS total_orders,
+--    SUM((oi.quantity * oi.unit_price) - COALESCE(oi.discount_amount, 0)) AS total_revenue
+--FROM orders o
+--JOIN order_items oi ON o.order_id = oi.order_id
+--WHERE o.status = 'completed'
+--GROUP BY o.channel
+--ORDER BY total_revenue DESC;
+
+-- TODO 10: Đối soát SUM(order_total) với tổng item net amount
+--WITH item_totals AS (
+--    SELECT 
+--        order_id,
+--        SUM((quantity * unit_price) - COALESCE(discount_amount, 0)) AS items_net_amount
+--    FROM order_items
+--    GROUP BY order_id
+--)
+--SELECT 
+--    o.order_id,
+--    o.order_total,
+--    COALESCE(it.items_net_amount, 0) AS items_net_amount,
+--    o.order_total - COALESCE(it.items_net_amount, 0) AS diff_amount
+--FROM orders o
+--LEFT JOIN item_totals it ON o.order_id = it.order_id
+--WHERE o.order_total IS DISTINCT FROM COALESCE(it.items_net_amount, 0)
+--ORDER BY ABS(o.order_total - COALESCE(it.items_net_amount, 0)) DESC;
